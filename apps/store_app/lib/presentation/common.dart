@@ -47,9 +47,15 @@ class SectionCard extends StatelessWidget {
 }
 
 class GarmentPhoto extends ConsumerWidget {
-  const GarmentPhoto({required this.path, this.height = 160, super.key});
+  const GarmentPhoto({
+    required this.path,
+    this.height = 160,
+    this.fit = BoxFit.cover,
+    super.key,
+  });
   final String? path;
   final double height;
+  final BoxFit fit;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final placeholder = Container(
@@ -65,16 +71,23 @@ class GarmentPhoto extends ConsumerWidget {
     );
     if (path == null) return placeholder;
     try {
-      return Image.file(
-        ref.read(assetStoreProvider).resolve(path!),
-        height: height,
-        width: double.infinity,
-        fit: BoxFit.cover,
-        cacheWidth: 800,
-        errorBuilder: (_, _, _) => SizedBox(
-          height: height,
-          child: const Center(child: Text('فایل عکس در دسترس نیست')),
-        ),
+      return FutureBuilder<Uint8List>(
+        future: ref.read(assetStoreProvider).readPhoto(path!),
+        builder: (context, snapshot) => snapshot.hasData
+            ? Image.memory(
+                snapshot.data!,
+                height: height,
+                width: double.infinity,
+                fit: fit,
+                cacheWidth: 800,
+                errorBuilder: (_, _, _) => placeholder,
+              )
+            : snapshot.hasError
+            ? SizedBox(
+                height: height,
+                child: const Center(child: Text('فایل عکس در دسترس نیست')),
+              )
+            : placeholder,
       );
     } catch (_) {
       return placeholder;

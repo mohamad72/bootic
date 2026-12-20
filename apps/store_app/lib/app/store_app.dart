@@ -4,9 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../presentation/login_screen.dart';
 import '../presentation/dashboard_screen.dart';
-import '../presentation/garment_editor_screen.dart';
-import '../presentation/garment_detail_screen.dart';
+import '../presentation/simple_garment_editor_screen.dart';
 import 'providers.dart';
+import '../photo_tryon/photo_tryon_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final unlocked = ref.watch(accessProvider);
@@ -15,19 +15,25 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) =>
         !unlocked && state.uri.path != '/login' ? '/login' : null,
     routes: [
+      GoRoute(
+        path: '/photo-tryon',
+        builder: (_, _) => const PhotoTryonScreen(),
+      ),
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
       GoRoute(path: '/', builder: (_, _) => const DashboardScreen()),
       GoRoute(
         path: '/garment/new',
-        builder: (_, _) => const GarmentEditorScreen(),
+        builder: (_, _) => const SimpleGarmentEditorScreen(),
       ),
       GoRoute(
         path: '/garment/:id/edit',
-        builder: (_, s) => GarmentEditorScreen(id: s.pathParameters['id']),
+        builder: (_, s) =>
+            SimpleGarmentEditorScreen(id: s.pathParameters['id']),
       ),
       GoRoute(
         path: '/garment/:id',
-        builder: (_, s) => GarmentDetailScreen(id: s.pathParameters['id']!),
+        builder: (_, s) =>
+            SimpleGarmentEditorScreen(id: s.pathParameters['id']),
       ),
       GoRoute(
         path: '/customer',

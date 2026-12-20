@@ -80,10 +80,24 @@ class Garment {
       renderMetadataError == null;
   int? get effectivePrice => discountPrice ?? price;
 
+  bool get isPhotoMode => metadata['tryonMode'] == 'photo';
+  bool get photoTryonEligible =>
+      !isDraft &&
+      isActive &&
+      !archived &&
+      stock != 0 &&
+      (photos['front']?.isNotEmpty ?? false);
+  String get photoTryonCategory => switch (category) {
+    'trousers' || 'skirt' => 'bottoms',
+    'dress' => 'one-pieces',
+    _ => 'tops',
+  };
+
   // Garments are immutable; avoid parsing large JSON on every camera UI frame.
   late final String? renderMetadataError = _checkRenderMetadata();
 
   String? _checkRenderMetadata() {
+    if (isPhotoMode) return null;
     try {
       if (GarmentModelMetadata.isModel(tryOnJson)) {
         GarmentModelMetadata.parse(tryOnJson).photoMetadata();
@@ -105,7 +119,7 @@ class Garment {
     if (!garmentCategories.containsKey(category)) 'دسته لباس نامعتبر است',
     if (audience.isNotEmpty && !garmentAudiences.containsKey(audience))
       'گروه لباس نامعتبر است',
-    if (!isDraft && !archived && tryOnJson.trim().isEmpty)
+    if (!isPhotoMode && !isDraft && !archived && tryOnJson.trim().isEmpty)
       'برای ثبت لباس، JSON پرو زنده ضروری است',
     if (price != null && price! < 0) 'قیمت نمی‌تواند منفی باشد',
     if (price != null && price! > 999999999999) 'قیمت از سقف مجاز بیشتر است',
@@ -116,7 +130,7 @@ class Garment {
     if (stock != null && stock! > 999999) 'موجودی از سقف مجاز بیشتر است',
     if (measurements.values.any((v) => !v.isFinite || v <= 0 || v > 10000))
       'اندازه باید بین صفر و ۱۰۰۰۰ میلی‌متر باشد',
-    if (!isDraft && !archived && photos['front_source'] == null)
+    if (!isPhotoMode && !isDraft && !archived && photos['front_source'] == null)
       'برای پرو با JSON، عکس اصلی روبرو را دوباره انتخاب کنید',
     if (!isDraft && photos['front'] == null)
       'برای ثبت در کاتالوگ عکس روبرو لازم است',

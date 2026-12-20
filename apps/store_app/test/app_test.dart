@@ -94,6 +94,9 @@ void main() {
         'مانتو کتان',
       );
       await tester.enterText(find.byKey(const Key('garment-price')), '۸۹۰۰۰۰');
+      expect(find.textContaining('JSON'), findsNothing);
+      expect(find.textContaining('پرامپت'), findsNothing);
+      await tester.ensureVisible(find.byKey(const Key('save-draft')));
       await tester.tap(find.byKey(const Key('save-draft')));
       await tester.pumpAndSettle();
       final saved = await repo.list();
